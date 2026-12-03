@@ -110,6 +110,4 @@ The validator checks skill editions, resources, manifests, historical verdicts, 
 
 ---
 
-Independent community workflow. Not affiliated with or endorsed by Thorlabs. English is the technical source; [Chinese](i18n/zh-CN/SKILL.md) and [Japanese](i18n/ja/SKILL.md) entries preserve its evidence rules.
-
 Maintained by [telux](https://github.com/k-telux) · [MIT License](LICENSE)
