@@ -1,4 +1,4 @@
 interface:
-  display_name: "OpticalModeler 2.0"
-  short_description: "Build complete evidence-gated optical systems"
-  default_prompt: "Use $thorlabs-blender-optical-path to design, reconstruct, correct or present this optical system, preserving declared constraints and delivering an editable model and actual views with scoped evidence and privacy."
+  display_name: "OpticalModeler"
+  short_description: "Build and audit Blender optical benches"
+  default_prompt: "Use $thorlabs-blender-optical-path to map my optical setup, preserve the constraints I specify, and distinguish verified interfaces from assumptions."

@@ -2,6 +2,14 @@
 
 Use for accepted geometry that needs readable views, controlled materials/light, or a clean final package. Presentation acceptance does not establish a new physical or experimental verdict.
 
+## Before choosing an image tool
+
+Apply this check to README covers, thumbnails and anonymized illustrations as well as publication figures. Require an authorized frozen model and a recorded camera route. With no eligible source, record `BLOCKED_SOURCELESS_APPARATUS_IMAGE` before invoking a tool that can display or generate a depiction. Continue with text, layout or a list of missing inputs.
+
+Never synthesize or raster-retouch apparatus, posts, holders or rays. A known P0 defect stops cosmetic changes. Preserve the evidence and correct the source geometry only in an authorized revision. Redact through framing or authorized nonphysical label changes. Verify preservation before reuse.
+
+Bind each view privately to the source hash, producing saved file and hash, state, camera, overrides, settings, output hash and inherited optical/mechanical limits. Keep the public derivative linked through its own hash and scoped provenance. Review the real working surfaces, unobstructed routes and continuous supports for the claimed scope. A scoped view retains its unresolved checks.
+
 ## Preserve the actual saved scene
 
 Freeze the engineering package and its delivery pointer. Work in an explicitly separate presentation copy. Declare the allowed shaders, lights, world, exposure, compositor, cameras and nonphysical backdrop; protect all other dependencies.

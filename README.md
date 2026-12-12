@@ -1,113 +1,92 @@
-# OpticalModeler
-
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) &nbsp; / &nbsp; [v2.0.0](https://github.com/k-telux/OpticalModeler/releases/tag/v2.0.0)
-
-[Use Skill](skills/thorlabs-blender-optical-path/SKILL.md) &nbsp; [Cases](examples/v2.0/README.md) &nbsp; [Evidence](skills/thorlabs-blender-optical-path/references/evidence-contract.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) &nbsp; · &nbsp; [v2.1.0](CHANGELOG.md)
 
 <p>
-<img src="assets/readme/wordmark.svg" width="100%" align="top" alt="OpticalModeler — Light. Structure. Evidence.">
-<img src="assets/readme/formal-optics-detail.jpg" width="100%" align="top" alt="A fresh camera-rendered detail of mounted relay optics and existing optical paths from the formal saved model.">
+<img src="assets/readme/wordmark.svg" width="100%" align="top" alt="OpticalModeler">
+<img src="assets/readme/formal-optics-detail.jpg" width="100%" align="top" alt="Mounted relay optics and beam paths in a camera render from a saved Blender scene.">
 </p>
 
-<sub>A new view of the formal model. Apparatus layout and beam geometry retained; private instrument identities and scene files excluded.</sub>
+**Build an editable optical bench in Blender.** OpticalModeler guides a coding agent from a schematic or lab photos to a 3D model. Trace light through real openings, follow each mount down to the table and see exactly which assumptions still need a measurement.
 
-**Design the path. Keep the evidence.**
+[Skill](skills/thorlabs-blender-optical-path/SKILL.md) · [2D input](examples/g1g2/input/fig_s17_componentlibrary_g1g2.png) · [3D result](examples/g1g2/output/v18_nature_hero_graphite_final_4k_preview.jpg) · [Annotated top view](examples/g1g2/output/v18_nature_complete_top_annotated_final_4k_preview.jpg) · [Six worked cases](examples/v2.0/README.md)
 
-OpticalModeler is an Agent Skill for turning measurement ideas, diagrams and photographed setups into editable Blender optical systems. It connects the optical route to real apertures, mounts and support paths, then keeps the saved scene, checks and final views tied to the same result.
+<sub>The cover shows a separate saved model. Its geometry and beam paths are unchanged. [Image provenance](assets/readme/MANIFEST.json) · PARTIAL_SCOPED</sub>
 
----
+## Start with a real task
 
-## 01 / Start with your intent
+Use an agent that can run Blender and edit files. The skill supplies instructions and a Python evidence ledger. Bring your own scene or diagram and any permitted CAD. For a compatible skills installer, run
 
-Install with a compatible Agent Skills installer:
-
-`npx skills add k-telux/OpticalModeler`
-
-Then give your agent the input, what may change, and what you need back:
-
-```text
-Use
-$thorlabs-blender-optical-path
-to reconstruct these photos
-on the accepted baseline.
-Keep the original files.
-Keep fixed upper endpoints.
-Deliver an optics-only model,
-final views and a checklist.
-Mark installed, candidate
-and proposed parts.
+```sh
+npx skills add k-telux/OpticalModeler
 ```
 
-Prefer a manual install? Copy [the skill folder](skills/thorlabs-blender-optical-path) into your agent's skills directory.
+Alternatively, copy the [entire skill folder](skills/thorlabs-blender-optical-path) into your agent’s skills directory. Keep `references/` and `scripts/` beside `SKILL.md`. Try this with a drawing and a photo of the mounts.
 
-## 02 / Choose the work, preserve its boundaries
+> Use `$thorlabs-blender-optical-path` to reconstruct the attached pump–probe setup. Keep the spectrometer fixed. Trace the pump and probe to the sample and the return to the detector. Mark estimated heights. Deliver an editable .blend, top and oblique views, and a short list of measurements I should take at the bench.
 
-| Your goal | Where the work begins |
+**What you should get** · The model and its views share a revision. A short guide identifies confirmed parts, proposed substitutions and unresolved interfaces. A missing focal length stays on the measurement list.
+
+## Choose a workflow
+
+| I want to… | What to supply | What to check |
+|---|---|---|
+| [Design a new measurement](skills/thorlabs-blender-optical-path/references/fresh-design-and-rendering.md) | Source, sample interaction and detector outputs | A fresh optical layout with every required branch |
+| [Reconstruct a setup](examples/v2.0/WALKTHROUGHS.md#b-photograph-reconstruction-with-unknown-hardware-details) | Photos, annotations and any approved baseline | Which parts are confirmed, inferred or proposed |
+| [Move a branch](examples/v2.0/WALKTHROUGHS.md#c-a-compact-layout-request-that-must-survive-user-rejection) | Fixed endpoints, allowable moves and a marked view | Relative spacing, supports, footprint and neighboring hardware |
+| [Audit a saved scene](skills/thorlabs-blender-optical-path/references/evidence-contract.md) | Exact file, states and acceptance criteria | Read-only findings tied to measured surfaces and first hits |
+| [Improve a figure](examples/v2.0/WALKTHROUGHS.md#d-darker-enclosures-and-readable-beams-without-geometry-drift) | Approved scene, view and output size | A separate presentation copy with unchanged optics |
+
+## Why the working face matters
+
+A beam can look centered and still miss its target. For a 2 mm plate at 45°, reflecting from the middle plane instead of the front coating shifts a 90° return by about **1.41 mm**. The direction stays correct. The saved surface and the next aperture reveal the error.
+
+[Work through the geometry](skills/thorlabs-blender-optical-path/references/interface-checks.md) · [Check a shutter and two exits](examples/v2.0/WALKTHROUGHS.md#e-a-proposed-detector-two-selected-exits-and-an-entrance-shutter) · [Inspect the mounting rules](skills/thorlabs-blender-optical-path/references/physical-gates.md)
+
+```sh
+python skills/thorlabs-blender-optical-path/scripts/reflection_check.py --demo
+```
+
+Try it from the repository root with Python 3.10+. The synthetic example uses a 1 mm receiver radius. The middle-plane ray misses the aperture by **0.41 mm**. For your own coordinates use [the JSON input format](skills/thorlabs-blender-optical-path/references/interface-checks.md#try-one-reflection). Check intervening hardware and finite beam size separately.
+
+## Try the ledger without Blender
+
+From the repository root, use Python 3.10+ with the standard library. This read-only example needs no vendor downloads.
+
+```sh
+python skills/thorlabs-blender-optical-path/scripts/workflow_ledger.py validate --run-dir examples/end-to-end-workflow/n04-v1.0.1-replay
+```
+
+| Result | How to read it |
 |---|---|
-| **Design** a new measurement | An empty scene, a source-backed topology and permitted component assets. |
-| **Reconstruct** a diagram or photographs | Authoritative inputs and an explicitly retained baseline. |
-| **Correct** an accepted model | Frozen originals, protected families and declared movable degrees of freedom. |
-| **Audit** an existing scene | Read-only evidence, actual saved geometry and precise findings. |
-| **Present** the accepted result | A separate camera/light copy with geometry and image provenance preserved. |
+| `PASS_LEDGER_INTEGRITY` | Recorded events, files and declared checks agree. |
+| `current_stage = representative_smoke` | The next step is to verify a representative assembly. |
+| `aggregate_status = UNVERIFIED` · `final_or_release = false` | The public evidence ends before the complete instrument can be assessed. |
 
-Keep a fixed upper endpoint fixed. Move an optic with its mount and supports. Treat a proposed camera as proposed. A clearer render supports presentation; it does not close an unknown physical interface.
+Start your own run in a **new private directory**. This writes a draft specification and an empty checks folder. Review the required evidence before initializing.
 
-## 03 / From request to final handoff
+```sh
+python skills/thorlabs-blender-optical-path/scripts/workflow_ledger.py scaffold --run-dir ../bench-review --writer-id builder
+```
 
-Six conversations show the decisions that matter, including rejection, correction and the final output:
-
-- **A — Diagram to scene.** [Follow the complete reconstruction](examples/v2.0/WALKTHROUGHS.md#a-from-a-public-2d-schematic-to-the-delivered-3d-presentation), with real public input, final previews and historical evidence.
-- **B — Photos with missing specifications.** [Deliver a usable review model](examples/v2.0/WALKTHROUGHS.md#b-photograph-reconstruction-with-unknown-hardware-details) while keeping installed identity and estimates separate.
-- **C — A compact layout, without redesign.** [Follow a rejected layout through correction](examples/v2.0/WALKTHROUGHS.md#c-a-compact-layout-request-that-must-survive-user-rejection), retaining internal vectors and fixed endpoints.
-- **D — Better light, same instrument.** [Create a verified presentation copy](examples/v2.0/WALKTHROUGHS.md#d-darker-enclosures-and-readable-beams-without-geometry-drift), with fresh images and unchanged scientific geometry.
-- **E — One entrance, selected exits.** [Model a proposed detector and shutter states](examples/v2.0/WALKTHROUGHS.md#e-a-proposed-detector-two-selected-exits-and-an-entrance-shutter) without inventing internal transfer.
-- **F — A process exits; evidence is missing.** [Produce an honest recovery handoff](examples/v2.0/WALKTHROUGHS.md#f-audit-failure-and-ledger-rejection-still-produce-an-honest-result), with a valid record or reproducible blocker.
-
-The laboratory-derived dialogues are edited, anonymized teaching reconstructions. Private photos, exact setup coordinates, important instrument SKUs and the full scene are not distributed. [Read the Chinese dialogues →](examples/v2.0/WALKTHROUGHS.zh-CN.md)
-
-## 04 / Three things that stay connected
-
-**The optical path.** Directed branches, actual working faces, apertures and detector endpoints. Free-space light and guided fiber keep distinct roles.
-
-**The physical structure.** Real mounting interfaces, table holes, fasteners and continuous supports. Representative checks precede repeated placement; saved-scene checks cover the affected neighbors.
-
-**The evidence.** One scene lineage, fresh reopen measurements, actual image producers and a consistent manifest. An execution success, source CAD and a well-framed picture each support their own claim.
-
-[End-to-end workflow](skills/thorlabs-blender-optical-path/references/end-to-end-workflow.md) · [Photographed reconstruction](skills/thorlabs-blender-optical-path/references/photo-reconstruction-and-revisions.md) · [Presentation and delivery](skills/thorlabs-blender-optical-path/references/presentation-and-delivery.md)
-
-## 05 / Know what the result establishes
-
-| Status | What you can conclude |
-|---|---|
-| **PASS** | The declared applicable gates have current evidence. |
-| **PARTIAL / SCOPED** | A stated subset is checked; remaining blockers and limits stay visible. |
-| **UNVERIFIED** | Necessary evidence is missing or inconclusive. |
-| **BLOCKED** | A known requirement fails. |
-
-`READY_FOR_USER_REVIEW` means the requested handoff is ready for inspection. It does not certify installed hardware, thread preload, alignment, optical performance or laser safety. The cover is a presentation detail from an existing model, with its inherited physical limits preserved. [Image provenance](assets/readme/MANIFEST.json) · [Publication privacy](skills/thorlabs-blender-optical-path/references/publication-privacy.md)
+[Initialize and record a decision](skills/thorlabs-blender-optical-path/references/end-to-end-workflow.md) · [Recover from a failed audit](examples/v2.0/WALKTHROUGHS.md#f-audit-failure-and-ledger-rejection-still-produce-an-honest-result)
 
 <details>
-<summary><strong>Explore the historical models and qualification results</strong></summary>
+<summary><strong>What can I conclude from a review?</strong></summary>
 
-- [G1/G2: public schematic, final renders and sanitized historical acceptance](examples/g1g2/README.md). Compressed previews are available; private Blend and vendor CAD are excluded.
-- [Single-run N04 workflow and replay](examples/end-to-end-workflow/n04-v1.0.1-replay/README.md). Static replay stops at `UNVERIFIED` where private assets are required.
-- [Multi-run qualification](examples/end-to-end-workflow/qualification-v1.1.0/README.md). Scoped, blocked and unverified results remain distinct; there is no whole-system physical PASS.
-- [MZI preview limitations](examples/fresh-design/mzi-preview/README.md). Constant zero errors, expected-family hits and small previews do not establish full acceptance.
-- [Four public-only forward tests](examples/forward-tests/README.md). Historical discovery evidence, not modules to stitch into a new system.
+`PASS` covers the declared checks with current evidence. `PARTIAL_SCOPED` lists the subset verified. `UNVERIFIED` flags missing evidence. `BLOCKED` identifies a known failure. `READY_FOR_USER_REVIEW` describes a handoff. Keep installed identity, retention, optical performance and safety separate from visual acceptance.
+
+The [public reconstruction](examples/g1g2/README.md) includes compressed previews and historical evidence. The [multi-run results](examples/end-to-end-workflow/qualification-v1.1.0/README.md) retain failed collision checks. The [MZI preview](examples/fresh-design/mzi-preview/README.md) explains why global image statistics cannot establish branch continuity. The [original forward tests](examples/forward-tests/README.md) remain independent records.
 
 </details>
 
 <details>
-<summary><strong>Validation, contribution and source boundaries</strong></summary>
+<summary><strong>Validate or contribute</strong></summary>
 
-`python scripts/validate_repository.py`
+Run `python scripts/validate_repository.py` from the repository root. It checks all three editions, links, package hashes, historical verdicts and software tests. The [project template](rules/OPTICAL_PATH_PROJECT_MEMORY_TEMPLATE.md) helps record scope and evidence. Keep lab photos, identity maps, CAD and private scenes outside the public tree. The [walkthroughs](examples/v2.0/WALKTHROUGHS.md) are edited teaching examples.
 
-The validator checks skill editions, resources, manifests, historical verdicts, PNG metadata and runnable software checks. Keep a private identifier policy outside the repository when publishing laboratory-derived material; inspect pixels and container contents separately. See [privacy guidance](skills/thorlabs-blender-optical-path/references/publication-privacy.md).
-
-[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Security](SECURITY.md) · [Project-memory template](rules/OPTICAL_PATH_PROJECT_MEMORY_TEMPLATE.md)
+[Contributing](CONTRIBUTING.md) · [Privacy](skills/thorlabs-blender-optical-path/references/publication-privacy.md) · [Security](SECURITY.md) · [Chinese guide](i18n/zh-CN/SKILL.md) · [Japanese guide](i18n/ja/SKILL.md)
 
 </details>
 
 ---
 
-Maintained by [telux](https://github.com/k-telux) · [MIT License](LICENSE)
+Maintained by [telux](https://github.com/k-telux) · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

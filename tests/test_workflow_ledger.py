@@ -55,6 +55,7 @@ class WorkflowLedgerTest(unittest.TestCase):
                 "workspace_root": ".",
                 "revision_root": "revision",
                 "audit_scope": "FULL_ACTIVE_RULE_REGRESSION",
+                "require_claim_status": True,
                 "stages": [
                     {"id": "run_lock", "required_artifacts": []},
                     {
@@ -99,6 +100,17 @@ class WorkflowLedgerTest(unittest.TestCase):
                 ],
             },
         )
+        # Give every applicable full-scope stage its own evidence in this software fixture.
+        spec = LEDGER.load_json(self.spec)
+        for stage in spec["stages"]:
+            if not stage["required_artifacts"]:
+                name = stage["id"]
+                write_json(self.revision / f"{name}.json", {"stage_id": name})
+                stage["required_artifacts"] = [{
+                    "role": name, "kind": "RUN_OUTPUT", "path": f"revision/{name}.json",
+                    "json_assertions": [{"pointer": "/stage_id", "equals": name}],
+                }]
+        write_json(self.spec, spec)
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
@@ -119,7 +131,7 @@ class WorkflowLedgerTest(unittest.TestCase):
     def init(self) -> None:
         self.run_tool("init", *self.common())
 
-    def record(self, stage: str, event_id: str, writer: str = "writer-one", succeeds: bool = True, claim_status: str | None = None) -> None:
+    def record(self, stage: str, event_id: str, writer: str = "writer-one", succeeds: bool = True, claim_status: str | None = "PASS") -> None:
         event_number = int(event_id.removeprefix("E"))
         arguments = [
             "record",
@@ -166,6 +178,100 @@ class WorkflowLedgerTest(unittest.TestCase):
         write_json(self.output_path, {"status": "PASS", "collisions": 1})
         self.run_tool("validate", *self.common(), succeeds=False)
 
+    def test_scaffold_and_short_paths_never_grant_evidence(self) -> None:
+        directory = self.root / "new run"
+        location = ["--run-dir", str(directory)]
+        self.run_tool("scaffold", *location, "--writer-id", "only-writer")
+        self.assertEqual(list((directory / "checks").iterdir()), [])
+        spec_path = directory / "RUN_SPEC.json"
+        spec = LEDGER.load_json(spec_path)
+        self.assertEqual(spec["audit_scope"], "PARTIAL_SCOPED")
+        self.assertTrue(spec["require_claim_status"])
+        self.assertEqual(tuple(row["id"] for row in spec["stages"]), LEDGER.CANONICAL_STAGES)
+        self.assertTrue(all(row["required_artifacts"] for row in spec["stages"]))
+        before = digest(spec_path)
+        self.run_tool("scaffold", *location, "--writer-id", "other", succeeds=False)
+        self.assertEqual(digest(spec_path), before)
+        self.run_tool("init", *location)
+        self.run_tool("validate", *location, "--state", str(self.state), succeeds=False)
+        args = ["record", *location, "--writer-id", "only-writer", "--stage", "run_lock",
+                "--event-id", "E001", "--recorded-at", "2026-08-13T00:00:00Z",
+                "--status", "PASS_TO_NEXT_GATE", "--claim-status", "PARTIAL_SCOPED"]
+        failure = self.run_tool(*args, succeeds=False)
+        self.assertEqual(json.loads(failure.stderr)["status"], "BLOCKED")
+        report = {"run_id": "other", "stage_id": "run_lock", "execution_status": LEDGER.PASS,
+                  "claim_status": "PARTIAL_SCOPED", "blockers": []}
+        output = directory / "checks/run_lock.json"
+        write_json(output, report)
+        self.run_tool(*args, succeeds=False)
+        report["run_id"] = "new run"
+        report["blockers"] = ["unresolved"]
+        write_json(output, report)
+        self.run_tool(*args, succeeds=False)
+        report["blockers"] = []
+        report["claim_status"] = "UNVERIFIED"
+        write_json(output, report)
+        self.run_tool(*args, succeeds=False)
+        report["claim_status"] = "PARTIAL_SCOPED"
+        write_json(output, report)
+        self.run_tool(*args)
+        result = json.loads(self.run_tool("validate", *location).stdout)
+        self.assertEqual(result["event_count"], 1)
+        self.assertEqual(result["current_stage"], "source_lock")
+        self.assertFalse(result["final_or_release"])
+
+    def test_strict_claim_must_be_explicit_before_append(self) -> None:
+        self.init()
+        before = (self.state.read_bytes(), self.events.read_bytes())
+        self.record("run_lock", "E001", claim_status=None, succeeds=False)
+        self.assertEqual((self.state.read_bytes(), self.events.read_bytes()), before)
+        self.record("run_lock", "E001")
+        self.events.unlink()
+        self.run_tool("validate", *self.common(), succeeds=False)
+
+    def test_empty_or_skipped_full_system_evidence_is_rejected(self) -> None:
+        for skip in (False, True):
+            spec = LEDGER.load_json(self.spec)
+            stage = next(s for s in spec["stages"] if s["id"] == "saved_scene_reopen")
+            stage.update(required_artifacts=[], applicable=not skip, na_reason="fixture")
+            with self.assertRaises(AssertionError):
+                LEDGER.validate_spec(self.spec, spec)
+
+    def test_legacy_claim_default_cannot_authorize_release(self) -> None:
+        spec = LEDGER.load_json(self.spec)
+        del spec["require_claim_status"]
+        write_json(self.spec, spec)
+        self.init()
+        for i, stage in enumerate(LEDGER.CANONICAL_STAGES, 1):
+            self.record(stage, f"E{i:03d}", claim_status=None)
+        result = json.loads(self.run_tool("validate", *self.common()).stdout)
+        self.assertEqual(result["aggregate_status"], "PARTIAL_SCOPED")
+        self.assertFalse(result["final_or_release"])
+
+    def test_strict_json_and_pointer_semantics(self) -> None:
+        for raw in ('{"status":"BLOCKED","status":"PASS"}', '{"x":[NaN]}', '{"x":-Infinity}', '{"x":1e400}'):
+            with self.subTest(raw=raw), self.assertRaises(AssertionError):
+                LEDGER.parse_json(raw)
+        for pointer in ("/-1", "/00", "/+1", "/ 0", "/2", "/~2"):
+            with self.subTest(pointer=pointer), self.assertRaises(AssertionError):
+                LEDGER.json_pointer([4, 5], pointer)
+        self.assertEqual(LEDGER.json_pointer({"a/b": [{"~": 2}]}, "/a~1b/0/~0"), 2)
+        write_json(self.output_path, {"counts": [{"illegal": False}]})
+        with self.assertRaises(AssertionError):
+            LEDGER.check_json_assertions(self.output_path, [{"pointer": "/counts", "equals": [{"illegal": 0}]}])
+
+    def test_state_type_and_recorded_size_drift(self) -> None:
+        self.init()
+        self.record("run_lock", "E001")
+        state = LEDGER.load_json(self.state)
+        state["final_or_release"] = 0
+        write_json(self.state, state)
+        self.run_tool("validate", *self.common(), succeeds=False)
+        state["final_or_release"] = False
+        state["stages"]["run_lock"]["artifacts"][0]["bytes"] += 1
+        with self.assertRaises(AssertionError):
+            LEDGER.verify_artifacts(self.spec, LEDGER.load_json(self.spec), state)
+
     def test_wrong_writer_and_out_of_order_gate_fail(self) -> None:
         self.init()
         self.record("run_lock", "E001", writer="writer-two", succeeds=False)
@@ -187,7 +293,8 @@ class WorkflowLedgerTest(unittest.TestCase):
                     self.init()
                     self.record("run_lock", "E001")
                     before = (self.state.read_bytes(), self.events.read_bytes())
-                    extra = ["--status", "PASS_TO_NEXT_GATE"] if command == "record" else ["--reason", "regression"]
+                    extra = (["--status", "PASS_TO_NEXT_GATE", "--claim-status", "PASS"]
+                             if command == "record" else ["--reason", "regression"])
                     self.run_tool(
                         command, *self.common(), "--writer-id", "writer-one",
                         "--stage", "source_lock", "--event-id", event_id,
@@ -205,7 +312,7 @@ class WorkflowLedgerTest(unittest.TestCase):
             ("E003", "invalidate", "source_lock"),
             ("E004", "record", "source_lock"),
         ):
-            extra = ["--status", "PASS_TO_NEXT_GATE"] if command == "record" else ["--reason", "regression"]
+            extra = ["--status", "PASS_TO_NEXT_GATE", "--claim-status", "PASS"] if command == "record" else ["--reason", "regression"]
             self.run_tool(
                 command, *self.common(), "--writer-id", "writer-one",
                 "--stage", stage, "--event-id", event_id,

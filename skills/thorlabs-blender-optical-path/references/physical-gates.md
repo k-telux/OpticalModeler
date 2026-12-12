@@ -38,7 +38,7 @@ Use a continuous load path:
 - Send every evaluated-world-mesh AABB candidate through narrow-phase BVH before classification. Never skip a pair merely because it shares a node, family, station, table, prefix, wildcard, or regex.
 - Declare allowed contacts before the audit by exact object/role pair, interface or load-link proof ID, and numeric gap/penetration envelope. Any unclassified or out-of-envelope overlap is illegal.
 - Keep collision admissibility separate from bearing and retention. An opposing-half-space proof must cover both complete evaluated solids, not only selected faces. A permitted finite overlap needs validated material-intersection containment inside the predeclared envelope; a solver named `EXACT`, an empty failed result, or a cylinder-membership check is not that proof. Check at least one valid contact and its invalid penetration counterpart before consuming a corrective build.
-- Freeze a finite regeneration budget in the run spec. When it is exhausted, retain the exact illegal pairs and return `BLOCKED`; do not broaden the allowlist to force PASS.
+- Record the authorized retry policy. Default to a finite build budget unless the user specifies otherwise. If exhausted, retain the exact illegal pairs and return `BLOCKED`. With no count limit, require a diagnosed change before retrying and preserve the failure history. Keep the same physical thresholds.
 
 ## CAD conversion
 
@@ -74,6 +74,7 @@ Use a continuous load path:
 ### MBT/RMS objective and FC chain
 
 - Identify the official mesh's thread segment, shoulder, seat, objective entrance, and FC center before moving it.
+- For the reverse launch shown in the case study, orient the large entrance toward free space and the small threaded end toward the fiber. Verify the actual directions and seat for each design. Keep the manufacturer's scale after unit conversion and document any separately modeled adapter.
 - Keep the large objective barrel outside the retaining seat while the declared threaded segment engages the real bore with full-circumference retention.
 - Audit free-space beam -> objective entrance -> internal focusing envelope -> thin internal segment -> FC/ferrule center.
 - Label a cone or waist as a schematic envelope unless the optical prescription supports a calculated Gaussian focus.
@@ -83,7 +84,7 @@ Use a continuous load path:
 
 - Use an annular opening, iris, pinhole ring, or two real slit blades—not a solid disk.
 - Measure slit center and width from blade meshes.
-- Continue the zero-radius axis through the slit and any internal redirecting optic to a detector center read from scene geometry.
+- Trace through the slit and any evidenced redirecting optics to the measured detector where internals are known. Otherwise end the measured input at the external boundary, mark internal transfer as unverified and check each selected output separately. See [worked interface checks](interface-checks.md).
 - Remove duplicate entrance and sensor-window proxies. Mark a CAD-missing enclosure as modeled, not official.
 
 ## Fiber, cable, and instruments

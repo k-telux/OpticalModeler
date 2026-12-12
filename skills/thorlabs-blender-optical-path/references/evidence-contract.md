@@ -36,7 +36,7 @@
 ## Representative-to-global loop
 
 1. Fix the shared placement/transform root cause.
-2. Validate one representative repeated assembly with real mesh, section, ray, and BVH evidence.
+2. Validate a representative for each active support and load template with actual mesh, section, ray and BVH evidence. Check the complete representative station before repeating stations.
 3. Inspect a side/oblique load-path view plus a bright axial/cutaway view.
 4. Propagate only the verified transform.
 5. Reopen the saved scene and recheck every copy plus global neighbor collisions.
@@ -104,7 +104,7 @@ The manifest repeats the ruleset, scope, rule-gate status, conflicts, and artifa
 ## Fail-closed decisions
 
 - `PASS`: every applicable active rule has fresh, independent evidence.
-- `PARTIAL/SCOPED`: the declared subset passes, its blockers are enumerated, and no whole-system or release claim is allowed.
+- `PARTIAL_SCOPED` — enumerate the checked subset and its limits. Keep whole-system and release approval false.
 - `UNVERIFIED`: evidence cannot establish the claim.
 - `BLOCKED`: a known rule fails.
 

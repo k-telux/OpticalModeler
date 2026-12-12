@@ -48,6 +48,10 @@ REQUIRED = [
     ROOT / "examples/end-to-end-workflow/n04-v1.0.1-replay/stage-scripts/finalize_whole_system_run.py",
     ROOT / "examples/end-to-end-workflow/n04-v1.0.1-replay/stage-scripts/preflight_artifact_contract.py",
     ROOT / "skills/thorlabs-blender-optical-path/references/end-to-end-workflow.md",
+    ROOT / "skills/thorlabs-blender-optical-path/references/interface-checks.md",
+    ROOT / "skills/thorlabs-blender-optical-path/scripts/reflection_check.py",
+    ROOT / "skills/thorlabs-blender-optical-path/agents/openai.yaml",
+    ROOT / "THIRD_PARTY_NOTICES.md",
     ROOT / "skills/thorlabs-blender-optical-path/references/multi-run-qualification.md",
     ROOT / "skills/thorlabs-blender-optical-path/references/fresh-design-and-rendering.md",
     ROOT / "skills/thorlabs-blender-optical-path/references/photo-reconstruction-and-revisions.md",
@@ -413,7 +417,9 @@ def check_v2_guidance() -> None:
     case = json.loads((ROOT / "examples/v2.0/CASE_INDEX.json").read_text(encoding="utf-8"))
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     version = re.search(r"(?m)^version: (.+)$", citation).group(1).strip()
-    assert case["skill_version"] == version == "2.0.0"
+    # The teaching package and cover have their own immutable producer versions.
+    assert case["skill_version"] == "2.0.0"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version), "invalid citation version"
     for key in ("new_geometry_run", "new_blind_forward_test", "new_physical_qualification",
                 "private_scene_distributed", "private_photographs_distributed",
                 "private_identity_map_distributed", "lab_derived_cases_have_public_scene"):
@@ -421,16 +427,36 @@ def check_v2_guidance() -> None:
     records = case["cases"]
     assert len(records) == 6 and {row["id"] for row in records} == set("ABCDEF")
     assert all(row["new_qualification_credit"] is False for row in records)
+    skill_root = ROOT / "skills/thorlabs-blender-optical-path"
+    resources = set((skill_root / "references").glob("*.md")) | set((skill_root / "scripts").glob("*.py"))
     for path in SKILLS:
         text = path.read_text(encoding="utf-8")
         frontmatter = re.match(r"\A---\s*\n(.*?)\n---\s*\n", text, re.S).group(1)
-        assert re.search(r'(?m)^  version: "2\.0\.0"$', frontmatter), f"skill version drift: {path}"
+        assert f'  version: "{version}"' in frontmatter.splitlines(), f"skill version drift: {path}"
+        targets = {(path.parent / link).resolve() for link in re.findall(r"\]\(([^)#]+)\)", text)
+                   if not link.startswith("https://")}
+        assert not resources - targets, f"missing direct resource links in {path}: {resources - targets}"
+        for token in ("BLOCKED_SOURCELESS_APPARATUS_IMAGE", "PARTIAL_SCOPED", "final_or_release=false",
+                      "UNVERIFIED", "READY_FOR_USER_REVIEW", "active_states"):
+            assert f"`{token}`" in text, f"missing workflow term {token}: {path}"
+    assert "$thorlabs-blender-optical-path" in (skill_root / "agents/openai.yaml").read_text(encoding="utf-8")
+    replay = "examples/end-to-end-workflow/n04-v1.0.1-replay"
     for name in ("README.md", "README.zh-CN.md", "README.ja.md"):
-        assert "v2.0.0" in (ROOT / name).read_text(encoding="utf-8"), f"README version drift: {name}"
+        page = (ROOT / name).read_text(encoding="utf-8")
+        assert f"[v{version}](CHANGELOG.md)" in page, f"README version drift: {name}"
+        for token in ("$thorlabs-blender-optical-path", "PASS_LEDGER_INTEGRITY", "representative_smoke",
+                      "UNVERIFIED", "final_or_release = false", "assets/readme/formal-optics-detail.jpg",
+                      f"validate --run-dir {replay}", "scaffold --run-dir", "reflection_check.py --demo",
+                      "THIRD_PARTY_NOTICES.md"):
+            assert token in page, f"missing quick-start item {token}: {name}"
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    assert "no affiliation with or endorsement from Thorlabs" in notices
     for relative in case["public_visuals"]:
         target = (ROOT / "examples/v2.0" / relative).resolve()
         assert target.is_relative_to(ROOT / "examples/g1g2") and target.is_file()
     visual = json.loads((ROOT / "assets/readme/MANIFEST.json").read_text(encoding="utf-8"))
+    assert visual["skill_version"] == "2.0.0"
+    assert visual["physical_qualification"] == "INHERITED_PARTIAL_SCOPED_NO_NEW_CREDIT"
     assert visual["photographic_asset_origin"] == "CAMERA_RENDER_FROM_EXISTING_FORMAL_SAVED_MODEL"
     for key in ("new_apparatus_or_beam_geometry", "generated_concept_imagery_included", "private_scene_or_source_identity_published"):
         assert visual[key] is False, f"README visuals acquired unsupported scope: {key}"

@@ -16,13 +16,13 @@ Public-catalog part numbers in previously published, source-backed independent e
 |---|---|
 | Important source, delay, spectrometer and camera identities; unique lens/attenuator combinations | Stable functional aliases without exact manufacturer/SKU, suffix or private URL. |
 | Surveyed positions, operating wavelengths/powers, calibration and distinctive layout dimensions | Omit or use explicitly illustrative parameters unrelated to the installed setup. |
-| Nameplates, serial numbers, asset tags, room/institution identifiers and faces | Exclude the laboratory photo; use an already approved public example or an independent teaching illustration. |
+| Nameplates, serial numbers, asset tags, room/institution identifiers and faces | Exclude the laboratory photo. Use an approved public view with verified provenance, or omit the image. |
 | Object/collection/material names, filenames, captions, JSON/CSV records and diagrams | Check for identifiers and indirect reconstruction of the alias map. |
 | Personal paths, email addresses, user IDs, session/thread IDs and tokens | Remove from public content and release/commit text. |
 | Vendor CAD, converted meshes and proprietary/lab Blends | Exclude unless separate redistribution and distribution authorization is established. |
 | Private hashes and raw reviewer transcripts | Keep privately; publish scoped lessons or edited examples, not a searchable private identity trail. |
 
-Removing visible labels from a highly recognizable apparatus image may still expose the setup. Prefer no private laboratory image over a weak cosmetic redaction. Inspect pixels of every newly public visual, not only its text or metadata. Generic drawings are labeled as illustrative rather than passed off as the private final model.
+Apply the [image source check](presentation-and-delivery.md) before choosing a tool. Missing source yields `BLOCKED_SOURCELESS_APPARATUS_IMAGE`. Removing labels from a recognizable apparatus may still expose the setup. Inspect pixels, text and metadata for every newly public visual. Do not fabricate replacement optics or edit the rays on a rejected image.
 
 Dialogue examples must say they are edited/anonymized teaching reconstructions. Preserve the consequential interaction: initial request, relevant clarification, user correction, revised constraint, checks, final output and remaining unknowns. Do not invent verbatim quotes, precise measurements, new screenshots or a successful result that the source does not support.
 

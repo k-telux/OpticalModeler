@@ -2,6 +2,22 @@
 
 All notable public workflow and evidence-contract changes are recorded here. Physical-system verdicts remain in their machine-readable example gates; a software/Skill version does not promote them.
 
+## 2.1.0 — 2026-12-11
+
+### Working surfaces and review evidence
+
+- Add a standard-library reflection calculator for measured plane coordinates and circular apertures. The synthetic example distinguishes a pointing error from a parallel beam displacement.
+- Organize the English, Simplified Chinese and Japanese guides around five tasks. Follow a photo reconstruction, keep a correction local, or review a saved scene without changing it.
+- Add worked examples for a displaced reflection, mutually exclusive detector ports, finite blind holes and camera occlusion. Distinguish modeled transfer from observed optics and identify the actual delayed arm in pump–probe work.
+- Require a frozen source and camera record for apparatus images before choosing a tool. Preserve the public cover, image hashes, v2.0 walkthroughs and all historical model verdicts.
+
+### Ledger changes and compatibility
+
+- Add `scaffold` for a private, scoped draft and `--run-dir` for standard file locations. Bind starter report claims to recorded verdicts. Keep the existing three-path CLI. Stream artifact hashes in bounded blocks.
+- Require explicit claims when requested, verify artifact sizes and reject missing event logs, empty full-scope evidence, excluded core checks, duplicate keys, non-finite values, invalid array indices and JSON type drift. Rejected validation operations return a nonzero status and a diagnostic.
+- Legacy specifications without claim enforcement cannot authorize release. Some previously accepted full runs will require a new specification. Preserve their original files and tool version. The bundled scoped replay still stops at `representative_smoke` with `UNVERIFIED`.
+- This update covers instructions, examples of calculations and software checks. It adds no apparatus render, new whole-system qualification or experimental performance claim.
+
 ## README visual revision — 2026-10-07
 
 - Rebuild the English, Chinese and Japanese README as a concise entry page with a new typographic wordmark, immediate installation/use, five operating modes, six complete dialogues and expandable historical evidence.

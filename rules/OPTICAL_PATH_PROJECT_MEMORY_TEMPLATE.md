@@ -33,12 +33,17 @@ Preserve replaced rules as `superseded`; never silently delete history.
 - Installed/user-confirmed parts, manufacturer candidates, modeled parts and proposed additions (separate identity/provenance fields):
 - Protected exact object/data set, rigid family vectors, fixed endpoints and allowed degrees of freedom:
 - Working faces, coordinate frame, actual support footprints, operating states and active edges:
+- Per-state expected and observed routes, first hits, inactive ports and closure behavior:
+- Representative template IDs, checked neighbors, unclassified contacts and missing samples:
+- For every apparatus image, authorized model, actual producer hash, state, camera, overrides, output hash, scope and unresolved limits:
 - Private source/identity-map boundary and separately authorized public derivatives:
 - Ordinary reviewer queue/checkpoints and any explicit resource stop:
 
 A previous example used only as a quality reference must not silently become the starting scene or topology. Record local asset provenance without turning localization into a license grant.
 
 For presentation, declare allowed appearance changes and the saved-state preservation comparison. Image receipts retain their actual producer identities; reused views need dependency-preservation evidence. A complete human-review handoff does not advance missing whole-system physical gates.
+
+Before selecting an image tool, apply the same source requirement to covers and thumbnails. Missing model or camera provenance yields `BLOCKED_SOURCELESS_APPARATUS_IMAGE`. Never generate or retouch apparatus geometry or rays. Return a known P0 defect to an authorized source revision.
 
 ## Active rules
 
